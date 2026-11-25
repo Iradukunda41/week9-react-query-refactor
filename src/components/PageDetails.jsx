@@ -1,45 +1,36 @@
-import { useParams } from "react-router-dom";
-import { useProductsById } from "../hooks/useProductsById";
-import LoadingPage from "./LoadingPage";
-
-export default function PageDetails() {
-  const { id } = useParams();
-  const { status, data, error } = useProductsById([id]);
-  const product = data?.[0];
+export default function PageDetails({product}) {
+    
+    const data = product || {};
+    console.log(data);
 
   return (
     <div className="p-4">
-      {status === "loading" && (
-        <LoadingPage>Please wait while we fetch the data.</LoadingPage>
-      )}
-      {status === "error" && <p>Error: {error?.message}</p>}
-      {status === "success" && product && (
         <section className="max-w-4xl mx-auto min-h-screen">
           <div className="p-4 flex flex-col gap-2">
-            <h1 className="flex justify-center text-2xl font-bold">{product.title}</h1>
-            {product.images && product.images.length > 0 && (
+            <h1 className="flex justify-center text-2xl font-bold">{data.title}</h1>
+            {data.images && data.images.length > 0 && (
               <div className="flex justify-center">
                 <img
-                  src={product.images[0]}
-                  alt={product.title}
+                  src={data.images[0]}
+                  alt={data.title}
                   className="w-full h-full object-cover rounded-md"
                 />
               </div>
             )}
-            <p className="text-bold text-center text-gray-500">{product.description}</p>
+            <p className="text-bold text-center text-gray-500">{data.description}</p>
             <div className="flex justify-between items-center mt-2">
-                <p className="font-semibold border-2 border-gray-50 p-2 rounded-md">{product.category}</p>
+                <p className="font-semibold border-2 border-gray-50 p-2 rounded-md">{data.category}</p>
             <p className="text-lg font-semibold">
-              <span>Price: ${product.price}</span>
+              <span>Price: ${data.price}</span>
               <span className="text-green-500 font-bold ml-2">
-                {product.discountPercentage}% off
+                {data.discountPercentage}% off
               </span>
             </p>
             </div>
             <div className="flex justify-between items-center mt-2">
-                <p className="text-gray-500">Rating: {product.rating}</p>
-            <p className="text-gray-500">{product.stock} in stock</p>
-            {product.tags && (
+                <p className="text-gray-500">Rating: {data.rating}</p>
+            <p className="text-gray-500">{data.stock} in stock</p>
+            {data.tags && (
               <div className="mt-2 flex gap-4">
                 <h3 className="font-semibold">Tags:</h3>
                 <ul className="flex gap-5 ">
@@ -57,7 +48,6 @@ export default function PageDetails() {
             </button>
           </div>
         </section>
-      )}
     </div>
   );
 }
