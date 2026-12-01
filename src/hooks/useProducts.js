@@ -1,20 +1,31 @@
-import { useEffect, useState } from "react"
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useEffect } from "react"
 import { fetchProducts } from "../api/product"
-import axios from "axios"
 
-export function useProducts({ limit, skip }) {
-  const [state, setState] = useState({ status: "loading", data: null, error: null })
+export const PAGE_SIZE = 12
 
+export function useProducts(page) {
+  const queryClient = useQueryClient()
+
+  const query = useQuery({
+    queryKey: ["products", "list", { page }],
+    queryFn: ({ signal }) =>
+      fetchProducts({ limit: PAGE_SIZE, skip: (page - 1) * PAGE_SIZE, signal }),
+    placeholderData: keepPreviousData,
+  })
+
+  const totalPages = query.data ? Math.ceil(query.data.total / PAGE_SIZE) : 0
+
+  // prefetch the next page
   useEffect(() => {
-    const controller = new AbortController()
-    fetchProducts({ limit, skip, signal: controller.signal })
-      .then((data) => setState({ status: "success", data, error: null }))
-      .catch((error) => {
-        if (axios.isCancel(error)) return
-        setState((s) => ({ ...s, status: "error", error }))
+    if (page < totalPages) {
+      queryClient.prefetchQuery({
+        queryKey: ["products", "list", { page: page + 1 }],
+        queryFn: ({ signal }) =>
+          fetchProducts({ limit: PAGE_SIZE, skip: page * PAGE_SIZE, signal }),
       })
-    return () => controller.abort()
-  }, [limit, skip])
+    }
+  }, [page, totalPages, queryClient])
 
-  return state
+  return { ...query, totalPages }
 }

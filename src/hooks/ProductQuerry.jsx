@@ -1,26 +1,34 @@
-import { useQuery } from "@tanstack/react-query";
-import { fetchProducts } from "../api/product";
-import LoadingPage from "../pages/LoadingPage";
-import ProductsPage from "../components/ProductsPage";
+import { useState } from "react";
 import { RefreshCcw } from "lucide-react";
+import { useProducts } from "./useProducts";
+import { useDeleteProduct } from "./useProductMutations";
+import LoadingPage from "../pages/LoadingPage";
 import ErrorPage from "../pages/ErrorPage";
+import ProductsPage from "../components/ProductsPage";
+import Pagination from "../components/Pagination";
 
 export const ProductQuerry = () => {
-    const { data, isPending, isError, isFetching, refetch } = useQuery({
-        queryKey: ['products'],
-        queryFn: () => fetchProducts({limit: 12}),
-        // select: (data) => data.products,
-    })
+    const [page, setPage] = useState(1)
+    const { data, isPending, isError, error, isFetching, isPlaceholderData, refetch, totalPages } = useProducts(page)
+    const deleteMutation = useDeleteProduct()
+
+    const changePage = (p) => {
+        setPage(p)
+        window.scrollTo({ top: 0, behavior: "smooth" })
+    }
 
     if (isPending) return <LoadingPage layout="products" title="Loading Products">
         Please wait while we are Loading the products.
     </LoadingPage>
-    if (isError) return <ErrorPage error={isError} refetch={refetch} />
+    if (isError) return <ErrorPage error={error} refresh={refetch} />
 
     return (
         <>
         {isFetching && <RefreshCcw />}
-        <ProductsPage products={data} />
+        <div className={isPlaceholderData ? "opacity-60 transition-opacity" : "transition-opacity"}>
+            <ProductsPage products={data} onDelete={(id) => deleteMutation.mutate(id)} />
+        </div>
+        <Pagination page={page} totalPages={totalPages} onPageChange={changePage} disabled={isPlaceholderData} />
         </>
     )
 }

@@ -1,5 +1,4 @@
 import { useState } from "react";
-// import CatalogNav from "../components/CatalogNav";
 import { useFetchCategories } from "../hooks/userFetchCategories";
 import LoadingPage from "./LoadingPage";
 
@@ -21,7 +20,6 @@ export default function PageCategories() {
   return (
     <main className="min-h-screen p-4">
       <section className="mx-auto w-full max-w-7xl">
-        {/* <CatalogNav /> */}
         <h1 className="sr-only">Categories</h1>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <input
@@ -36,7 +34,7 @@ export default function PageCategories() {
             {status === "success" && `${categories.length} ${categories.length === 1 ? "category" : "categories"}`}
           </span>
         </div>
-        {status === "loading" && <LoadingPage layout="categories" title="Loading categories…" />}
+        {status === "pending" && <LoadingPage layout="categories" title="Loading categories…" />}
         {status === "error" && <p role="alert" className="mt-4">Couldn’t load categories. {error?.message}</p>}
         {status === "success" && (categories.length ? (
           <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

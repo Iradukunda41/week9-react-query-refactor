@@ -19,3 +19,8 @@ export async function createProduct(product) {
   const { data } = await api.post("/products/add", product)
   return data
 }
+
+export async function deleteProduct(id) {
+  const { data } = await api.delete(`/products/${id}`)
+  return data
+}

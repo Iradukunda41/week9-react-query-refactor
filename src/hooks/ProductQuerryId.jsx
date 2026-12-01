@@ -7,27 +7,27 @@ import PageDetails from "../components/PageDetails";
 
 export default function ProductQuerryId({ id }) {
   const {
-    data: Product,
+    data: product,
     isPending,
     isError,
+    error,
     refetch,
     isFetching,
   } = useQuery({
-    queryKey: ["product", id],
+    queryKey: ["products", "detail", id],
     queryFn: ({ signal }) => fetchProduct(id, { signal }),
   });
 
   if (isPending) return <LoadingPage layout="details" title="Loading Products">
         Please wait while we are Loading the products.
       </LoadingPage>
-    
 
-  if (isError) return <ErrorPage error={isError} refetch={refetch} />;
+  if (isError) return <ErrorPage error={error} refresh={refetch} />;
 
   return (
     <>
     {isFetching && <RefreshCcw />}
-    <PageDetails product={Product} />
+    <PageDetails product={product} />
     </>
   )
 }
