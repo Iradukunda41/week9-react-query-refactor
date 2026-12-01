@@ -1,19 +1,44 @@
-# React + Vite
+# Week 9 Workshop 2: Refactor a Fetch Component to React Query
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An e-commerce product catalog (DummyJSON API) refactored from `useEffect` + `useState` fetching to React Query.
 
-Currently, two official plugins are available:
+## Features
+- Product list with **pagination** (12 per page, with ellipses)
+- **Prefetch** of the next page, so Next feels instant
+- Previous page stays visible while the next loads (`keepPreviousData`)
+- Product details page and categories page with search
+- Add product and delete product with `useMutation`
+- **Optimistic updates** with rollback on error
+- Loading skeletons and error states with Retry
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech stack
+- React + Vite
+- Tailwind CSS
+- TanStack React Query (with Devtools)
+- React Router
+- Axios
 
-## React Compiler
+## Getting started
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+```bash
+npm install
+npm run dev
+```
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+Then open the local address printed in the terminal (usually http://localhost:5173).
 
-## Expanding the ESLint configuration
+## Project structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+src/
+  api/          axios client and API functions
+  components/   ProductsPage, Pagination, Form, PageDetails, skeletons
+  hooks/        useProducts, useProductMutations, useFetchCategories, ...
+  pages/        HomePage, Details, PageCategories, AddProduct, ErrorPage
+```
+
+## What changed in the refactor
+See [REFACTOR.md](./REFACTOR.md) for the problems found, the changes, and the results.
+
+## Note about DummyJSON
+DummyJSON does not save POST or DELETE changes. The app updates the React Query cache directly (optimistic update) and rolls back on error, instead of refetching after each mutation.
